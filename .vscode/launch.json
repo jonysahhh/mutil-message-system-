@@ -1,0 +1,162 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+         {
+            "name": "Vue App - Debug in Edge",
+            "type": "msedge",
+            "request": "launch",
+            "url": "http://localhost:3000",
+            "webRoot": "${workspaceFolder}/vue-app/src",
+            "sourceMaps": true,
+            "userDataDir": "${workspaceFolder}/.vscode/edge-debug-profile",
+            "runtimeArgs": [
+                "--disable-web-security"
+            ],
+            "preLaunchTask": "Start Vue Dev Server"
+        },
+        {
+            "name": "Vue App - Development Server",
+            "type": "node",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/vue-app",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": ["run", "dev"],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "skipFiles": ["<node_internals>/**"],
+            "env": {
+                "NODE_ENV": "development"
+            }
+        },
+        {
+            "name": "Vue App - Preview Build",
+            "type": "node",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/vue-app",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": ["run", "preview"],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "skipFiles": ["<node_internals>/**"],
+            "env": {
+                "NODE_ENV": "production"
+            }
+        },
+        {
+            "name": "Vue App - Build Production",
+            "type": "node",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/vue-app",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": ["run", "build"],
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "skipFiles": ["<node_internals>/**"],
+            "env": {
+                "NODE_ENV": "production"
+            }
+        },
+        {
+            "name": "Debug Server Dev Mode)",
+            "type": "go",
+            "request": "launch",
+            "mode": "debug",
+            "program": "${workspaceFolder}/backend/cmd/server",
+            "cwd": "${workspaceFolder}/backend",
+            "env": {
+                "CONFIG_PATH": "${workspaceFolder}/backend/configs/config.yaml",
+                "GO_ENV": "dev"
+            },
+            "args": [],
+            "showLog": true,
+            "console": "integratedTerminal",
+            "stopOnEntry": false,
+            "dlvFlags": ["--check-go-version=false"]
+        },
+        {
+            "name": "Debug Server (Production Mode)",
+            "type": "go",
+            "request": "launch",
+            "mode": "debug",
+            "program": "${workspaceFolder}/backend/cmd/server",
+            "cwd": "${workspaceFolder}/backend",
+            "args": [],
+             "env": {
+                "CONFIG_PATH": "${workspaceFolder}/backend/configs/config.yaml",
+                "GO_ENV": "prod"
+            },
+            "showLog": true,
+            "console": "integratedTerminal",
+            "stopOnEntry": false,
+            "dlvFlags": ["--check-go-version=false"]
+        },
+        {
+            "name": "Debug with Custom Config",
+            "type": "go",
+            "request": "launch",
+            "mode": "debug",
+            "program": "${workspaceFolder}/backend/cmd/server",
+            "cwd": "${workspaceFolder}/backend",
+            "args": [],
+            "showLog": true,
+            "console": "integratedTerminal",
+            "stopOnEntry": false,
+            "dlvFlags": ["--check-go-version=false"]
+        },
+        {
+            "name": "Debug Tests",
+            "type": "go",
+            "request": "launch",
+            "mode": "test",
+            "program": "${workspaceFolder}/backend",
+            "cwd": "${workspaceFolder}/backend",
+            "env": {
+                "CONFIG_PATH": "${workspaceFolder}/backend/configs/config.yaml",
+                "GO_ENV": "test"
+            },
+            "args": [
+                "-test.v",
+                "-test.run",
+                "TestMain"
+            ],
+            "showLog": true,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Debug Specific  Test template_variables_test.go",
+            "type": "go",
+            "request": "launch",
+            "mode": "test",
+            "program": "${workspaceFolder}/backend/test/unit/template_variables_test.go",
+            "cwd": "${workspaceFolder}/backend/test/unit",
+            "env": {
+                "CONFIG_PATH": "${workspaceFolder}/backend/configs/config.yaml",
+                "GO_ENV": "test"
+            },
+            "args": [
+                "-test.v",
+                "-test.run",
+                "^${input:testName}$"
+            ],
+            "showLog": true,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Attach to Process",
+            "type": "go",
+            "request": "attach",
+            "mode": "local",
+            "processId": "${command:pickProcess}",
+            "showLog": true,
+            "console": "integratedTerminal"
+        }
+    ],
+    "inputs": [
+        {
+            "id": "testName",
+            "description": "Enter test function name",
+            "default": "TestUserService",
+            "type": "promptString"
+        }
+    ]
+}

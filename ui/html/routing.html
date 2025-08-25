@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>路由配置 - 多渠道消息转发系统</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        /* 路由配置特定样式 */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .routing-layout {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 24px;
+            height: calc(100vh - 120px);
+        }
+
+        /* 增强视觉效果 */
+        .rules-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .rules-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .rules-search input {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .rules-search input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .rules-panel {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        .rules-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .rules-search {
+            margin-bottom: 16px;
+        }
+        
+        .rules-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 20px 20px;
+        }
+        
+        .rule-item {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .rule-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+        }
+        
+        .rule-item.active {
+            border-color: var(--primary-color);
+            background: #e6f7ff;
+        }
+        
+        .rule-priority {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .rule-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-right: 40px;
+        }
+        
+        .rule-condition {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        
+        .rule-targets {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+        
+        .rule-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .rule-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .rule-actions button {
+            padding: 4px 8px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .editor-panel {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .editor-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .editor-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .editor-section {
+            margin-bottom: 32px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        
+        .condition-item {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        
+        .condition-remove {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--error-color);
+            color: var(--white);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .channel-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .channel-option {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .channel-option:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .channel-option.selected {
+            border-color: var(--primary-color);
+            background: #e6f7ff;
+        }
+        
+        .channel-option .channel-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .test-area {
+            background: #f9f9f9;
+            border-radius: 6px;
+            padding: 16px;
+        }
+        
+        .test-result {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 6px;
+            background: var(--white);
+            border: 1px solid var(--border-color);
+        }
+        
+        .editor-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        @media (max-width: 1024px) {
+            .routing-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .rules-panel {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-layout">
+        <!-- 侧边导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-title">消息转发系统</h1>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="nav-icon">🏠</span>
+                            仪表盘
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">
+                            <span class="nav-icon">📨</span>
+                            消息管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="routing.html" class="nav-link active">
+                            <span class="nav-icon">🎯</span>
+                            路由配置
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="channels.html" class="nav-link">
+                            <span class="nav-icon">📡</span>
+                            渠道管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="templates.html" class="nav-link">
+                            <span class="nav-icon">📋</span>
+                            模板管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="monitoring.html" class="nav-link">
+                            <span class="nav-icon">📊</span>
+                            监控中心
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon">⚙️</span>
+                            系统设置
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon">📖</span>
+                            API文档
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">路由配置</h1>
+                <p class="page-subtitle">配置消息路由规则，智能选择发送渠道</p>
+            </div>
+
+            <div class="routing-layout">
+                <!-- 左侧规则列表 -->
+                <div class="rules-panel">
+                    <div class="rules-header">
+                        <div class="rules-search">
+                            <input type="text" class="form-control" placeholder="🔍 搜索规则名称...">
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%;">
+                            ➕ 新建规则
+                        </button>
+                    </div>
+                    
+                    <div class="rules-list">
+                        <div class="rule-item active">
+                            <div class="rule-priority">1</div>
+                            <div class="rule-name">紧急消息路由</div>
+                            <div class="rule-condition">优先级=高 AND 类型=告警</div>
+                            <div class="rule-targets">
+                                <span>📧</span>
+                                <span>📱</span>
+                                <span>🔔</span>
+                            </div>
+                            <div class="rule-status">
+                                <div class="status status-success">
+                                    <span class="status-dot dot-success"></span>
+                                    启用
+                                </div>
+                                <div class="rule-actions">
+                                    <button class="btn-edit">编辑</button>
+                                    <button class="btn-copy">复制</button>
+                                    <button class="btn-delete">删除</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rule-item">
+                            <div class="rule-priority">2</div>
+                            <div class="rule-name">营销消息路由</div>
+                            <div class="rule-condition">类型=营销 AND 时间=工作时间</div>
+                            <div class="rule-targets">
+                                <span>📧</span>
+                                <span>🔗</span>
+                            </div>
+                            <div class="rule-status">
+                                <div class="status status-warning">
+                                    <span class="status-dot dot-warning"></span>
+                                    禁用
+                                </div>
+                                <div class="rule-actions">
+                                    <button class="btn-edit">编辑</button>
+                                    <button class="btn-copy">复制</button>
+                                    <button class="btn-delete">删除</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rule-item">
+                            <div class="rule-priority">3</div>
+                            <div class="rule-name">默认路由规则</div>
+                            <div class="rule-condition">匹配所有消息</div>
+                            <div class="rule-targets">
+                                <span>📧</span>
+                            </div>
+                            <div class="rule-status">
+                                <div class="status status-success">
+                                    <span class="status-dot dot-success"></span>
+                                    启用
+                                </div>
+                                <div class="rule-actions">
+                                    <button class="btn-edit">编辑</button>
+                                    <button class="btn-copy">复制</button>
+                                    <button class="btn-delete">删除</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧规则编辑器 -->
+                <div class="editor-panel">
+                    <div class="editor-header">
+                        <h2>编辑规则: 紧急消息路由</h2>
+                    </div>
+
+                    <div class="editor-content">
+                        <!-- 基本信息配置 -->
+                        <div class="editor-section">
+                            <h3 class="section-title">📝 基本信息</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">规则名称 *</label>
+                                    <input type="text" class="form-control" value="紧急消息路由" placeholder="请输入规则名称">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">优先级 *</label>
+                                    <input type="number" class="form-control" value="1" min="1" max="100">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">规则描述</label>
+                                <textarea class="form-control" rows="3" placeholder="请输入规则描述">处理所有高优先级的告警消息，确保及时通知到相关人员</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">启用状态</label>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 条件配置 -->
+                        <div class="editor-section">
+                            <h3 class="section-title">🎯 匹配条件</h3>
+                            <div class="form-group">
+                                <label class="form-label">条件组合方式</label>
+                                <div class="radio-group">
+                                    <label class="radio-item">
+                                        <input type="radio" name="logic" value="AND" checked>
+                                        <span>AND (所有条件都满足)</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="logic" value="OR">
+                                        <span>OR (任一条件满足)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="condition-item">
+                                <button class="condition-remove">×</button>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">字段</label>
+                                        <select class="form-control">
+                                            <option value="priority" selected>优先级</option>
+                                            <option value="type">消息类型</option>
+                                            <option value="source">来源系统</option>
+                                            <option value="time">发送时间</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">操作符</label>
+                                        <select class="form-control">
+                                            <option value="eq" selected>等于</option>
+                                            <option value="ne">不等于</option>
+                                            <option value="contains">包含</option>
+                                            <option value="regex">正则匹配</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">值</label>
+                                    <select class="form-control">
+                                        <option value="high" selected>高</option>
+                                        <option value="medium">中</option>
+                                        <option value="low">低</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="condition-item">
+                                <button class="condition-remove">×</button>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">字段</label>
+                                        <select class="form-control">
+                                            <option value="priority">优先级</option>
+                                            <option value="type" selected>消息类型</option>
+                                            <option value="source">来源系统</option>
+                                            <option value="time">发送时间</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">操作符</label>
+                                        <select class="form-control">
+                                            <option value="eq" selected>等于</option>
+                                            <option value="ne">不等于</option>
+                                            <option value="contains">包含</option>
+                                            <option value="regex">正则匹配</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">值</label>
+                                    <input type="text" class="form-control" value="告警" placeholder="请输入值">
+                                </div>
+                            </div>
+
+                            <button class="btn btn-outline">➕ 添加条件</button>
+                        </div>
+
+                        <!-- 动作配置 -->
+                        <div class="editor-section">
+                            <h3 class="section-title">📡 目标渠道</h3>
+                            <div class="channel-selector">
+                                <div class="channel-option selected">
+                                    <div class="channel-icon">📧</div>
+                                    <div>邮件渠道</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">SMTP服务</div>
+                                </div>
+                                <div class="channel-option selected">
+                                    <div class="channel-icon">📱</div>
+                                    <div>短信渠道</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">阿里云SMS</div>
+                                </div>
+                                <div class="channel-option selected">
+                                    <div class="channel-icon">🔔</div>
+                                    <div>推送通知</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Firebase FCM</div>
+                                </div>
+                                <div class="channel-option">
+                                    <div class="channel-icon">🔗</div>
+                                    <div>Webhook</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary);">HTTP回调</div>
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 16px;">
+                                <label class="form-label">消息模板</label>
+                                <select class="form-control">
+                                    <option value="alert_template" selected>告警通知模板</option>
+                                    <option value="default_template">默认模板</option>
+                                    <option value="custom_template">自定义模板</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 预览测试 -->
+                        <div class="editor-section">
+                            <h3 class="section-title">🧪 规则测试</h3>
+                            <div class="test-area">
+                                <div class="form-group">
+                                    <label class="form-label">测试消息 (JSON格式)</label>
+                                    <textarea class="form-control" rows="6" placeholder="请输入测试消息的JSON数据">{
+  "type": "告警",
+  "priority": "high",
+  "source": "监控系统",
+  "content": "服务器CPU使用率超过90%",
+  "timestamp": "2024-12-12T10:30:15Z"
+}</textarea>
+                                </div>
+                                <button class="btn btn-primary">🧪 执行测试</button>
+
+                                <div class="test-result">
+                                    <h4 style="margin-bottom: 12px;">测试结果</h4>
+                                    <div style="margin-bottom: 8px;">
+                                        <span class="status status-success">
+                                            <span class="status-dot dot-success"></span>
+                                            规则匹配成功
+                                        </span>
+                                    </div>
+                                    <div style="font-size: 14px; color: var(--text-secondary);">
+                                        <div>✅ 优先级=高 (匹配)</div>
+                                        <div>✅ 消息类型=告警 (匹配)</div>
+                                        <div style="margin-top: 8px;">
+                                            <strong>目标渠道:</strong> 📧 邮件、📱 短信、🔔 推送
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="editor-footer">
+                        <button class="btn">❌ 取消</button>
+                        <button class="btn btn-outline">🔄 重置</button>
+                        <button class="btn btn-outline">👁️ 预览</button>
+                        <button class="btn btn-primary">💾 保存规则</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多渠道消息转发系统 - UI原型展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            font-size: 14px;
+            color: #999;
+            line-height: 1.6;
+        }
+
+        .pages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .page-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .page-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+            border-color: #1890ff;
+        }
+
+        .page-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .page-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .page-features {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .page-features li {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 4px;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .page-features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #52c41a;
+            font-weight: bold;
+        }
+
+        .page-link {
+            display: inline-block;
+            background: #1890ff;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .page-link:hover {
+            background: #40a9ff;
+        }
+
+        .info-section {
+            background: #e6f7ff;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .info-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1890ff;
+            margin-bottom: 12px;
+        }
+
+        .info-content {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .tech-tag {
+            background: #f0f0f0;
+            color: #666;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid #e8e8e8;
+            color: #999;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px;
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+            
+            .pages-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🚀 多渠道消息转发系统</h1>
+            <p class="subtitle">UI原型展示 - HTML/CSS版本</p>
+            <p class="description">
+                基于产品需求文档设计的完整UI原型，包含仪表盘、消息管理、路由配置、渠道管理、监控中心等核心功能页面。
+                所有页面均采用响应式设计，支持桌面端、平板端和移动端访问。
+            </p>
+        </div>
+
+        <div class="info-section">
+            <h2 class="info-title">📋 设计特色</h2>
+            <div class="info-content">
+                <p><strong>用户体验优先:</strong> 界面简洁直观，操作流程清晰，降低用户学习成本</p>
+                <p><strong>数据可视化:</strong> 大量使用图表和状态指示，关键信息一目了然</p>
+                <p><strong>响应式设计:</strong> 完美适配桌面、平板、移动端多种设备</p>
+                <p><strong>角色权限:</strong> 根据不同用户角色（管理员、运维、配置员、开发者）定制界面功能</p>
+                
+                <div class="tech-stack">
+                    <span class="tech-tag">HTML5</span>
+                    <span class="tech-tag">CSS3</span>
+                    <span class="tech-tag">JavaScript</span>
+                    <span class="tech-tag">响应式设计</span>
+                    <span class="tech-tag">现代化UI</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="pages-grid">
+            <div class="page-card">
+                <span class="page-icon">🏠</span>
+                <h3 class="page-title">仪表盘</h3>
+                <p class="page-desc">系统运行状况的一站式概览，提供关键指标监控和快捷操作入口。</p>
+                <ul class="page-features">
+                    <li>4个核心指标卡片展示</li>
+                    <li>2x2网格实时监控图表</li>
+                    <li>快捷操作和最近活动</li>
+                    <li>实时数据更新</li>
+                </ul>
+                <a href="dashboard.html" class="page-link">查看页面</a>
+            </div>
+
+            <div class="page-card">
+                <span class="page-icon">📨</span>
+                <h3 class="page-title">消息管理</h3>
+                <p class="page-desc">高效的消息查询、查看和管理功能，支持多维度筛选和批量操作。</p>
+                <ul class="page-features">
+                    <li>多维度筛选条件</li>
+                    <li>消息列表和详情页面</li>
+                    <li>批量操作功能</li>
+                    <li>发送记录时间轴</li>
+                </ul>
+                <a href="messages.html" class="page-link">查看页面</a>
+            </div>
+
+            <div class="page-card">
+                <span class="page-icon">🎯</span>
+                <h3 class="page-title">路由配置</h3>
+                <p class="page-desc">可视化的路由规则配置和管理，支持拖拽排序和实时测试。</p>
+                <ul class="page-features">
+                    <li>左右分栏布局设计</li>
+                    <li>可拖拽的规则列表</li>
+                    <li>可视化条件配置</li>
+                    <li>实时规则测试</li>
+                </ul>
+                <a href="routing.html" class="page-link">查看页面</a>
+            </div>
+
+            <div class="page-card">
+                <span class="page-icon">📡</span>
+                <h3 class="page-title">渠道管理</h3>
+                <p class="page-desc">直观的渠道状态展示和配置管理，支持多种渠道类型。</p>
+                <ul class="page-features">
+                    <li>卡片式渠道展示</li>
+                    <li>实时状态监控</li>
+                    <li>模态框配置界面</li>
+                    <li>渠道测试功能</li>
+                </ul>
+                <a href="channels.html" class="page-link">查看页面</a>
+            </div>
+
+            <div class="page-card">
+                <span class="page-icon">📊</span>
+                <h3 class="page-title">监控中心</h3>
+                <p class="page-desc">全面的系统监控和告警管理，包含实时监控、告警管理、性能分析等。</p>
+                <ul class="page-features">
+                    <li>标签页式布局</li>
+                    <li>实时监控图表</li>
+                    <li>告警管理列表</li>
+                    <li>性能分析面板</li>
+                </ul>
+                <a href="monitoring.html" class="page-link">查看页面</a>
+            </div>
+
+            <div class="page-card">
+                <span class="page-icon">📋</span>
+                <h3 class="page-title">模板管理</h3>
+                <p class="page-desc">管理和编辑各种消息模板，支持邮件、短信、推送等多种类型。</p>
+                <ul class="page-features">
+                    <li>分类管理模板</li>
+                    <li>实时预览功能</li>
+                    <li>变量插入支持</li>
+                    <li>测试发送功能</li>
+                </ul>
+                <a href="templates.html" class="page-link">查看页面</a>
+            </div>
+
+            <div class="page-card">
+                <span class="page-icon">📄</span>
+                <h3 class="page-title">设计文档</h3>
+                <p class="page-desc">完整的UI设计说明文档，包含设计原则、规范和技术实现建议。</p>
+                <ul class="page-features">
+                    <li>设计原则和目标</li>
+                    <li>视觉设计规范</li>
+                    <li>交互设计要求</li>
+                    <li>技术实现建议</li>
+                </ul>
+                <a href="UI设计说明文档.md" class="page-link">查看文档</a>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2 class="info-title">🎨 色彩规范</h2>
+            <div class="info-content">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background: #1890FF; border-radius: 4px;"></div>
+                        <span>主色调 #1890FF</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background: #52C41A; border-radius: 4px;"></div>
+                        <span>成功色 #52C41A</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background: #FAAD14; border-radius: 4px;"></div>
+                        <span>警告色 #FAAD14</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; background: #F5222D; border-radius: 4px;"></div>
+                        <span>错误色 #F5222D</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>多渠道消息转发系统 UI原型 | 基于产品需求文档设计 | HTML/CSS实现</p>
+            <p>支持响应式设计，兼容现代浏览器</p>
+        </div>
+    </div>
+</body>
+</html>

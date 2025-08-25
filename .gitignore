@@ -1,0 +1,11 @@
+./backend/logs/*
+./backend/data/*
+./backend/tmp/*
+./backend/logs/*
+./backend/data/*
+./backend/tmp/*
+./backend/configs/config.yaml
+
+./vue-app/node_modules/*
+./vue-app/dist/*
+./vue-app/dist/*

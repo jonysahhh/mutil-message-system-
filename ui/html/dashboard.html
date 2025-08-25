@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仪表盘 - 多渠道消息转发系统</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        /* 仪表盘特定样式 */
+        .dashboard-metrics {
+            margin-bottom: 24px;
+        }
+        
+        .chart-container {
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .activity-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .activity-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .activity-time {
+            font-size: 12px;
+            color: var(--text-disabled);
+        }
+        
+        .channel-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .channel-icon {
+            font-size: 16px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        
+        .progress-cpu {
+            background: var(--warning-color);
+            width: 45%;
+        }
+        
+        .progress-memory {
+            background: var(--primary-color);
+            width: 62%;
+        }
+        
+        .progress-disk {
+            background: var(--error-color);
+            width: 78%;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-layout">
+        <!-- 侧边导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-title">消息转发系统</h1>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link active">
+                            <span class="nav-icon">🏠</span>
+                            仪表盘
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">
+                            <span class="nav-icon">📨</span>
+                            消息管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="routing.html" class="nav-link">
+                            <span class="nav-icon">🎯</span>
+                            路由配置
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="channels.html" class="nav-link">
+                            <span class="nav-icon">📡</span>
+                            渠道管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="templates.html" class="nav-link">
+                            <span class="nav-icon">📋</span>
+                            模板管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="monitoring.html" class="nav-link">
+                            <span class="nav-icon">📊</span>
+                            监控中心
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon">⚙️</span>
+                            系统设置
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon">📖</span>
+                            API文档
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">仪表盘</h1>
+                <p class="page-subtitle">系统运行状况概览</p>
+            </div>
+
+            <!-- 核心指标卡片区 -->
+            <div class="dashboard-metrics">
+                <div class="grid grid-4">
+                    <div class="metric-card">
+                        <div class="metric-value" style="color: var(--primary-color);">12,345</div>
+                        <div class="metric-label">今日发送量</div>
+                        <div class="metric-trend trend-up">
+                            <span>📈</span>
+                            <span>+12% 环比昨日</span>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">成功率: 98.5%</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">平均处理时间: 125ms</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label mb-2">渠道状态概览</div>
+                        <div class="channel-status">
+                            <span class="channel-icon">📧</span>
+                            <span>邮件</span>
+                            <span class="status-dot dot-success"></span>
+                            <span style="font-size: 12px;">正常</span>
+                        </div>
+                        <div class="channel-status">
+                            <span class="channel-icon">📱</span>
+                            <span>短信</span>
+                            <span class="status-dot dot-success"></span>
+                            <span style="font-size: 12px;">正常</span>
+                        </div>
+                        <div class="channel-status">
+                            <span class="channel-icon">🔔</span>
+                            <span>推送</span>
+                            <span class="status-dot dot-warning"></span>
+                            <span style="font-size: 12px;">警告</span>
+                        </div>
+                        <div class="channel-status">
+                            <span class="channel-icon">🔗</span>
+                            <span>Webhook</span>
+                            <span class="status-dot dot-error"></span>
+                            <span style="font-size: 12px;">异常</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-label mb-2">系统性能</div>
+                        <div style="margin-bottom: 8px;">
+                            <div class="flex-between mb-1">
+                                <span style="font-size: 12px;">CPU使用率</span>
+                                <span style="font-size: 12px; font-weight: 600;">45%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill progress-cpu"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <div class="flex-between mb-1">
+                                <span style="font-size: 12px;">内存使用率</span>
+                                <span style="font-size: 12px; font-weight: 600;">62%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill progress-memory"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex-between mb-1">
+                                <span style="font-size: 12px;">磁盘使用率</span>
+                                <span style="font-size: 12px; font-weight: 600;">78%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill progress-disk"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-value" style="color: var(--success-color);">99.2%</div>
+                        <div class="metric-label">SLA达成率</div>
+                        <div class="metric-trend trend-up">
+                            <span>📈</span>
+                            <span>+0.3% 环比昨日</span>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">队列长度: 23</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">活跃连接: 156</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 快捷操作区 -->
+            <div class="quick-actions">
+                <button class="btn btn-primary">
+                    <span>🧪</span>
+                    发送测试消息
+                </button>
+                <button class="btn btn-warning">
+                    <span>🚨</span>
+                    查看最新告警
+                </button>
+                <button class="btn btn-success">
+                    <span>🔍</span>
+                    系统健康检查
+                </button>
+                <button class="btn">
+                    <span>📋</span>
+                    导出报告
+                </button>
+            </div>
+
+            <!-- 实时监控图表区 -->
+            <div class="grid grid-2 mb-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">消息发送趋势</h3>
+                        <div>
+                            <select class="form-control" style="width: auto; display: inline-block;">
+                                <option>最近1小时</option>
+                                <option>最近6小时</option>
+                                <option>最近24小时</option>
+                                <option>最近7天</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            📈 消息发送趋势图<br>
+                            <small>发送量、成功量、失败量趋势</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">渠道发送量排行</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            📊 横向柱状图<br>
+                            <small>各渠道发送量对比</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">系统性能监控</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            📊 多条线图<br>
+                            <small>CPU/内存/队列实时监控</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">渠道成功率对比</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            🍩 环形图<br>
+                            <small>各渠道成功率对比</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 最近活动区 -->
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">最近消息记录</h3>
+                        <a href="messages.html" class="btn" style="font-size: 12px;">查看全部</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-item">
+                            <div class="activity-content">
+                                <div class="activity-title">MSG_20241212_001</div>
+                                <div class="activity-desc">用户服务 → 邮件渠道</div>
+                            </div>
+                            <div>
+                                <div class="status status-success">
+                                    <span class="status-dot dot-success"></span>
+                                    成功
+                                </div>
+                                <div class="activity-time">10:30:15</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-content">
+                                <div class="activity-title">MSG_20241212_002</div>
+                                <div class="activity-desc">订单服务 → 短信渠道</div>
+                            </div>
+                            <div>
+                                <div class="status status-success">
+                                    <span class="status-dot dot-success"></span>
+                                    成功
+                                </div>
+                                <div class="activity-time">10:29:45</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-content">
+                                <div class="activity-title">MSG_20241212_003</div>
+                                <div class="activity-desc">告警服务 → Webhook</div>
+                            </div>
+                            <div>
+                                <div class="status status-error">
+                                    <span class="status-dot dot-error"></span>
+                                    失败
+                                </div>
+                                <div class="activity-time">10:28:30</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">系统告警</h3>
+                        <a href="monitoring.html" class="btn" style="font-size: 12px;">查看全部</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-item">
+                            <div class="activity-content">
+                                <div class="activity-title">Webhook渠道异常</div>
+                                <div class="activity-desc">连接超时，影响所有Webhook消息</div>
+                            </div>
+                            <div>
+                                <div class="status status-error">
+                                    <span class="status-dot dot-error"></span>
+                                    严重
+                                </div>
+                                <div class="activity-time">10:25:00</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-content">
+                                <div class="activity-title">推送渠道延迟高</div>
+                                <div class="activity-desc">平均响应时间超过阈值</div>
+                            </div>
+                            <div>
+                                <div class="status status-warning">
+                                    <span class="status-dot dot-warning"></span>
+                                    警告
+                                </div>
+                                <div class="activity-time">10:20:30</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">配置变更</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-item">
+                            <div class="activity-content">
+                                <div class="activity-title">新增路由规则</div>
+                                <div class="activity-desc">管理员添加紧急消息路由</div>
+                            </div>
+                            <div>
+                                <div class="status status-processing">
+                                    <span class="status-dot dot-processing"></span>
+                                    配置
+                                </div>
+                                <div class="activity-time">09:45:20</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-content">
+                                <div class="activity-title">更新邮件模板</div>
+                                <div class="activity-desc">业务配置员修改通知模板</div>
+                            </div>
+                            <div>
+                                <div class="status status-processing">
+                                    <span class="status-dot dot-processing"></span>
+                                    配置
+                                </div>
+                                <div class="activity-time">09:30:15</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 模拟实时数据更新
+        function updateMetrics() {
+            // 更新消息统计
+            const messageCount = document.querySelector('.metric-card:nth-child(1) .metric-value');
+            const currentCount = parseInt(messageCount.textContent.replace(',', ''));
+            const newCount = currentCount + Math.floor(Math.random() * 10);
+            messageCount.textContent = newCount.toLocaleString();
+
+            // 更新成功率
+            const successRate = document.querySelector('.metric-card:nth-child(1) .metric-details .detail-value');
+            const newRate = (98 + Math.random() * 2).toFixed(1);
+            successRate.textContent = newRate + '%';
+
+            // 更新CPU使用率
+            const cpuUsage = document.querySelector('.metric-card:nth-child(3) .metric-value');
+            const newCpu = Math.floor(40 + Math.random() * 20);
+            cpuUsage.textContent = newCpu + '%';
+
+            // 更新进度条
+            const progressBar = document.querySelector('.metric-card:nth-child(3) div[style*="width: 45%"]');
+            if (progressBar) {
+                progressBar.style.width = newCpu + '%';
+            }
+        }
+
+        // 快捷操作按钮功能
+        function sendTestMessage() {
+            showNotification('正在发送测试消息...', 'info');
+            setTimeout(() => {
+                showNotification('测试消息发送成功！', 'success');
+            }, 2000);
+        }
+
+        function viewAlerts() {
+            showNotification('正在加载最新告警...', 'info');
+            setTimeout(() => {
+                showNotification('发现 3 条新告警', 'warning');
+            }, 1000);
+        }
+
+        function healthCheck() {
+            showNotification('正在执行系统健康检查...', 'info');
+            setTimeout(() => {
+                showNotification('系统健康检查完成，一切正常！', 'success');
+            }, 3000);
+        }
+
+        function exportReport() {
+            showNotification('正在生成报告...', 'info');
+            setTimeout(() => {
+                showNotification('报告导出完成！', 'success');
+            }, 2500);
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            `;
+
+            const colors = {
+                success: '#27ae60',
+                error: '#e74c3c',
+                warning: '#f39c12',
+                info: '#3498db'
+            };
+            notification.style.background = colors[type] || colors.info;
+            notification.textContent = message;
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                    if (document.head.contains(style)) {
+                        document.head.removeChild(style);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 绑定快捷操作按钮
+            const actionButtons = document.querySelectorAll('.action-btn');
+            actionButtons.forEach((btn, index) => {
+                btn.addEventListener('click', function() {
+                    switch(index) {
+                        case 0: sendTestMessage(); break;
+                        case 1: viewAlerts(); break;
+                        case 2: healthCheck(); break;
+                        case 3: exportReport(); break;
+                    }
+                });
+            });
+
+            // 每30秒更新一次数据
+            setInterval(updateMetrics, 30000);
+
+            // 添加卡片悬停效果
+            const metricCards = document.querySelectorAll('.metric-card');
+            metricCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-4px)';
+                    this.style.boxShadow = '0 8px 25px rgba(0,0,0,0.15)';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
+                });
+            });
+
+            // 显示欢迎消息
+            setTimeout(() => {
+                showNotification('欢迎使用多渠道消息转发系统！', 'info');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

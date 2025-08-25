@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>消息管理 - 多渠道消息转发系统</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        /* 消息管理特定样式 */
+        .filter-bar {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        .toolbar {
+            background: var(--white);
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .toolbar-left {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .toolbar-right {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .message-id {
+            font-family: 'Courier New', monospace;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+        
+        .message-id:hover {
+            text-decoration: underline;
+        }
+        
+        .channel-icons {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .channel-icon {
+            font-size: 16px;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+        
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--white);
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .pagination button:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .pagination button.active {
+            background: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 2px;
+            margin-left: 8px;
+        }
+        
+        .copy-btn:hover {
+            color: var(--primary-color);
+        }
+        
+        .processing-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .checkbox-cell {
+            width: 40px;
+            text-align: center;
+        }
+        
+        .actions-cell {
+            width: 120px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-layout">
+        <!-- 侧边导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-title">消息转发系统</h1>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="nav-icon">🏠</span>
+                            仪表盘
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link active">
+                            <span class="nav-icon">📨</span>
+                            消息管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="routing.html" class="nav-link">
+                            <span class="nav-icon">🎯</span>
+                            路由配置
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="channels.html" class="nav-link">
+                            <span class="nav-icon">📡</span>
+                            渠道管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="templates.html" class="nav-link">
+                            <span class="nav-icon">📋</span>
+                            模板管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="monitoring.html" class="nav-link">
+                            <span class="nav-icon">📊</span>
+                            监控中心
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon">⚙️</span>
+                            系统设置
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon">📖</span>
+                            API文档
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">消息管理</h1>
+                <p class="page-subtitle">查看和管理所有消息发送记录</p>
+            </div>
+
+            <!-- 筛选条件区 -->
+            <div class="filter-bar">
+                <div class="filter-row">
+                    <div class="form-group">
+                        <label class="form-label">时间范围</label>
+                        <select class="form-control">
+                            <option>今天</option>
+                            <option>最近3天</option>
+                            <option>最近7天</option>
+                            <option>最近30天</option>
+                            <option>自定义范围</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">来源系统</label>
+                        <select class="form-control">
+                            <option>全部系统</option>
+                            <option>用户服务</option>
+                            <option>订单服务</option>
+                            <option>支付服务</option>
+                            <option>告警服务</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">消息类型</label>
+                        <select class="form-control">
+                            <option>全部类型</option>
+                            <option>通知消息</option>
+                            <option>告警消息</option>
+                            <option>营销消息</option>
+                            <option>系统消息</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">发送状态</label>
+                        <select class="form-control">
+                            <option>全部状态</option>
+                            <option>发送成功</option>
+                            <option>发送失败</option>
+                            <option>处理中</option>
+                            <option>待发送</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">目标渠道</label>
+                        <select class="form-control">
+                            <option>全部渠道</option>
+                            <option>📧 邮件</option>
+                            <option>📱 短信</option>
+                            <option>🔔 推送</option>
+                            <option>🔗 Webhook</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">消息ID</label>
+                        <input type="text" class="form-control" placeholder="输入消息ID进行精确搜索">
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn">重置</button>
+                    <button class="btn btn-primary">搜索</button>
+                </div>
+            </div>
+
+            <!-- 操作工具栏 -->
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <span style="color: var(--text-secondary); font-size: 14px;">
+                        共找到 <strong>1,234</strong> 条消息记录
+                    </span>
+                </div>
+                <div class="toolbar-right">
+                    <button class="btn">
+                        <span>🔄</span>
+                        刷新
+                    </button>
+                    <button class="btn">
+                        <span>📤</span>
+                        批量重发
+                    </button>
+                    <button class="btn">
+                        <span>📥</span>
+                        导出数据
+                    </button>
+                    <button class="btn btn-danger">
+                        <span>🗑️</span>
+                        批量删除
+                    </button>
+                </div>
+            </div>
+
+            <!-- 消息列表表格 -->
+            <div class="card">
+                <div class="card-body" style="padding: 0;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell">
+                                    <input type="checkbox" id="selectAll">
+                                </th>
+                                <th>消息ID</th>
+                                <th>发送时间</th>
+                                <th>来源系统</th>
+                                <th>消息类型</th>
+                                <th>目标渠道</th>
+                                <th>发送状态</th>
+                                <th>处理时间</th>
+                                <th class="actions-cell">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="checkbox-cell">
+                                    <input type="checkbox">
+                                </td>
+                                <td>
+                                    <span class="message-id">MSG_20241212_001</span>
+                                    <button class="copy-btn" title="复制消息ID">📋</button>
+                                </td>
+                                <td>2024-12-12 10:30:15</td>
+                                <td>
+                                    <span>🏢</span>
+                                    用户服务
+                                </td>
+                                <td>
+                                    <span class="status status-processing">
+                                        <span class="status-dot dot-processing"></span>
+                                        通知消息
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="channel-icons">
+                                        <span class="channel-icon" title="邮件">📧</span>
+                                        <span class="channel-icon" title="短信">📱</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status status-success">
+                                        <span class="status-dot dot-success"></span>
+                                        发送成功
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="processing-time">125ms</span>
+                                </td>
+                                <td class="actions-cell">
+                                    <button class="btn" style="font-size: 12px; padding: 4px 8px;">查看详情</button>
+                                    <button class="btn" style="font-size: 12px; padding: 4px 8px;">重新发送</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell">
+                                    <input type="checkbox">
+                                </td>
+                                <td>
+                                    <span class="message-id">MSG_20241212_002</span>
+                                    <button class="copy-btn" title="复制消息ID">📋</button>
+                                </td>
+                                <td>2024-12-12 10:29:45</td>
+                                <td>
+                                    <span>🛒</span>
+                                    订单服务
+                                </td>
+                                <td>
+                                    <span class="status status-warning">
+                                        <span class="status-dot dot-warning"></span>
+                                        告警消息
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="channel-icons">
+                                        <span class="channel-icon" title="短信">📱</span>
+                                        <span class="channel-icon" title="推送">🔔</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status status-success">
+                                        <span class="status-dot dot-success"></span>
+                                        发送成功
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="processing-time">89ms</span>
+                                </td>
+                                <td class="actions-cell">
+                                    <button class="btn" style="font-size: 12px; padding: 4px 8px;">查看详情</button>
+                                    <button class="btn" style="font-size: 12px; padding: 4px 8px;">重新发送</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell">
+                                    <input type="checkbox">
+                                </td>
+                                <td>
+                                    <span class="message-id">MSG_20241212_003</span>
+                                    <button class="copy-btn" title="复制消息ID">📋</button>
+                                </td>
+                                <td>2024-12-12 10:28:30</td>
+                                <td>
+                                    <span>🚨</span>
+                                    告警服务
+                                </td>
+                                <td>
+                                    <span class="status status-error">
+                                        <span class="status-dot dot-error"></span>
+                                        系统告警
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="channel-icons">
+                                        <span class="channel-icon" title="Webhook">🔗</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status status-error">
+                                        <span class="status-dot dot-error"></span>
+                                        发送失败
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="processing-time">5000ms</span>
+                                </td>
+                                <td class="actions-cell">
+                                    <button class="btn" style="font-size: 12px; padding: 4px 8px;">查看详情</button>
+                                    <button class="btn btn-warning" style="font-size: 12px; padding: 4px 8px;">重新发送</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell">
+                                    <input type="checkbox">
+                                </td>
+                                <td>
+                                    <span class="message-id">MSG_20241212_004</span>
+                                    <button class="copy-btn" title="复制消息ID">📋</button>
+                                </td>
+                                <td>2024-12-12 10:27:15</td>
+                                <td>
+                                    <span>💳</span>
+                                    支付服务
+                                </td>
+                                <td>
+                                    <span class="status status-success">
+                                        <span class="status-dot dot-success"></span>
+                                        营销消息
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="channel-icons">
+                                        <span class="channel-icon" title="邮件">📧</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status status-processing">
+                                        <span class="status-dot dot-processing"></span>
+                                        处理中
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="processing-time">-</span>
+                                </td>
+                                <td class="actions-cell">
+                                    <button class="btn" style="font-size: 12px; padding: 4px 8px;">查看详情</button>
+                                    <button class="btn" style="font-size: 12px; padding: 4px 8px;" disabled>重新发送</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell">
+                                    <input type="checkbox">
+                                </td>
+                                <td>
+                                    <span class="message-id">MSG_20241212_005</span>
+                                    <button class="copy-btn" title="复制消息ID">📋</button>
+                                </td>
+                                <td>2024-12-12 10:26:00</td>
+                                <td>
+                                    <span>🏢</span>
+                                    用户服务
+                                </td>
+                                <td>
+                                    <span class="status status-processing">
+                                        <span class="status-dot dot-processing"></span>
+                                        通知消息
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="channel-icons">
+                                        <span class="channel-icon" title="推送">🔔</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status status-success">
+                                        <span class="status-dot dot-success"></span>
+                                        发送成功
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="processing-time">234ms</span>
+                                </td>
+                                <td class="actions-cell">
+                                    <button class="btn" style="font-size: 12px; padding: 4px 8px;">查看详情</button>
+                                    <button class="btn" style="font-size: 12px; padding: 4px 8px;">重新发送</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 分页组件 -->
+            <div class="pagination">
+                <button disabled>上一页</button>
+                <button class="active">1</button>
+                <button>2</button>
+                <button>3</button>
+                <button>4</button>
+                <button>5</button>
+                <span style="margin: 0 8px;">...</span>
+                <button>25</button>
+                <button>下一页</button>
+                <span style="margin-left: 16px; color: var(--text-secondary); font-size: 14px;">
+                    共 1,234 条记录，每页 50 条
+                </span>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 全选功能
+        document.getElementById('selectAll').addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+
+        // 复制消息ID
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                showNotification('消息ID已复制到剪贴板', 'success');
+            }).catch(function() {
+                showNotification('复制失败，请手动复制', 'error');
+            });
+        }
+
+        // 查看消息详情
+        function viewMessage(messageId) {
+            showNotification(`正在加载消息 ${messageId} 的详情...`, 'info');
+            setTimeout(() => {
+                showNotification('消息详情加载完成！', 'success');
+            }, 1000);
+        }
+
+        // 重新发送消息
+        function resendMessage(messageId) {
+            if (confirm('确定要重新发送这条消息吗？')) {
+                showNotification(`正在重新发送消息 ${messageId}...`, 'info');
+                setTimeout(() => {
+                    showNotification('消息重新发送成功！', 'success');
+                }, 2000);
+            }
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            `;
+
+            const colors = {
+                success: '#27ae60',
+                error: '#e74c3c',
+                warning: '#f39c12',
+                info: '#3498db'
+            };
+            notification.style.background = colors[type] || colors.info;
+            notification.textContent = message;
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                    if (document.head.contains(style)) {
+                        document.head.removeChild(style);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

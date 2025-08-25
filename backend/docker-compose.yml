@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # PostgreSQL数据库
+  postgres:
+    image: postgres:15-alpine
+    container_name: mms-postgres
+    environment:
+      POSTGRES_DB: multi_message_system
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    network_mode: host
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+
+  # Redis缓存
+  redis:
+    image: redis:7-alpine
+    container_name: mms-redis
+    network_mode: host
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  # 应用服务
+  app:
+    build: .
+    container_name: mms-app
+    network_mode: host
+    environment:
+      - MMS_DATABASE_HOST=localhost
+      - MMS_DATABASE_PORT=5432
+      - MMS_DATABASE_USER=postgres
+      - MMS_DATABASE_PASSWORD=password
+      - MMS_DATABASE_DBNAME=multi_message_system
+      - MMS_REDIS_HOST=localhost
+      - MMS_REDIS_PORT=6379
+      - MMS_SERVER_PORT=8888
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./configs:/root/configs
+      - ./logs:/var/log/multi-message-system
+    restart: unless-stopped
+
+  # Prometheus监控
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: mms-prometheus
+    network_mode: host
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+      - '--web.listen-address=0.0.0.0:9090'
+    restart: unless-stopped
+
+  # Grafana可视化
+  grafana:
+    image: grafana/grafana:latest
+    container_name: mms-grafana
+    network_mode: host
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SERVER_HTTP_PORT=3000
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+
+# 注意：使用host网络模式时，不需要自定义网络
+# 所有容器都直接使用主机网络栈

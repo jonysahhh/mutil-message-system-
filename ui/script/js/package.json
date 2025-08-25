@@ -1,0 +1,22 @@
+{
+  "name": "multi-channel-message-system-ui",
+  "version": "1.0.0",
+  "description": "多渠道消息转发系统UI原型 - HTML转图片工具",
+  "main": "html_to_image.js",
+  "scripts": {
+    "install-deps": "npm install puppeteer",
+    "convert": "node html_to_image.js",
+    "setup": "npm install && node html_to_image.js"
+  },
+  "dependencies": {
+    "puppeteer": "^21.0.0"
+  },
+  "keywords": [
+    "html-to-image",
+    "screenshot",
+    "puppeteer",
+    "ui-prototype"
+  ],
+  "author": "Augment Agent",
+  "license": "MIT"
+}

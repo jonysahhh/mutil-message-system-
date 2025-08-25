@@ -1,0 +1,82 @@
+{
+   "checksum": "4aa061ecf61cf66d5f21f502c114bd24",
+   "roots": {
+      "bookmark_bar": {
+         "children": [ {
+            "children": [ {
+               "date_added": "13276610380352724",
+               "date_last_used": "0",
+               "guid": "fdd6c311-ffc3-4c8f-90d2-7f6132667ff0",
+               "id": "7",
+               "name": "Lenovo Support",
+               "show_icon": false,
+               "source": "import_fre",
+               "type": "url",
+               "url": "http://support.lenovo.com.cn/",
+               "visit_count": 0
+            }, {
+               "date_added": "13276610380352724",
+               "date_last_used": "0",
+               "guid": "9976bd3c-f3b6-40df-9942-84779fff6e25",
+               "id": "8",
+               "name": "Lenovo",
+               "show_icon": false,
+               "source": "import_fre",
+               "type": "url",
+               "url": "http://www.lenovo.com.cn/",
+               "visit_count": 0
+            } ],
+            "date_added": "13400067559050471",
+            "date_last_used": "0",
+            "date_modified": "0",
+            "guid": "ffd0ed7a-e2cc-43c4-a077-2ee523f2021d",
+            "id": "6",
+            "name": "Lenovo",
+            "source": "import_fre",
+            "type": "folder"
+         }, {
+            "date_added": "13276623501869840",
+            "date_last_used": "0",
+            "guid": "3bf1ded2-0621-4ba3-9014-8c722225ab48",
+            "id": "9",
+            "name": "毒霸网址大全",
+            "show_icon": false,
+            "source": "import_fre",
+            "type": "url",
+            "url": "http://www.duba.com/?f=favorites11",
+            "visit_count": 0
+         } ],
+         "date_added": "13400067554669127",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "0bc5d13f-2cba-5d74-951f-3f233fe6c908",
+         "id": "1",
+         "name": "收藏夹栏",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "other": {
+         "children": [  ],
+         "date_added": "13400067554669127",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "82b081ec-3dd3-529c-8475-ab6c344590dd",
+         "id": "2",
+         "name": "其他收藏夹",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [  ],
+         "date_added": "13400067554669127",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "4cf2e351-0e85-532b-bb37-df045d8f8d0f",
+         "id": "3",
+         "name": "移动收藏夹",
+         "source": "unknown",
+         "type": "folder"
+      }
+   },
+   "version": 1
+}

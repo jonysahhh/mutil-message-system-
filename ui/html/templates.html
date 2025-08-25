@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模板管理 - 多渠道消息转发系统</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        /* 模板管理特定样式 */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .templates-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            height: calc(100vh - 120px);
+        }
+        
+        .templates-sidebar {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 16px 16px 0 0;
+        }
+        
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .sidebar-subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .template-categories {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .category-item {
+            margin-bottom: 16px;
+        }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #e9ecef;
+        }
+        
+        .category-header:hover {
+            background: #e9ecef;
+            transform: translateX(4px);
+        }
+        
+        .category-header.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .category-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+        
+        .category-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .template-list {
+            margin-top: 12px;
+            padding-left: 16px;
+        }
+        
+        .template-item {
+            padding: 8px 12px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .template-item:hover {
+            background: #f8f9fa;
+            border-left-color: #667eea;
+        }
+        
+        .template-item.active {
+            background: #e3f2fd;
+            border-left-color: #2196f3;
+            color: #1976d2;
+        }
+        
+        .template-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        
+        .template-desc {
+            font-size: 11px;
+            color: #6c757d;
+        }
+        
+        .main-panel {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        .main-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            border-radius: 16px 16px 0 0;
+        }
+        
+        .main-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn-gradient {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+        }
+        
+        .template-editor {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            height: 100%;
+        }
+        
+        .editor-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-control.textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .template-variables {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .variables-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 12px;
+        }
+        
+        .variable-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .variable-tag {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .variable-tag:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .preview-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            min-height: 200px;
+        }
+        
+        .preview-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .preview-content {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px dashed #dee2e6;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #495057;
+            min-height: 150px;
+        }
+        
+        .template-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .empty-desc {
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        
+        @media (max-width: 1024px) {
+            .templates-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .templates-sidebar {
+                height: 300px;
+            }
+            
+            .template-editor {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-layout">
+        <!-- 侧边导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-title">消息转发系统</h1>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="nav-icon">🏠</span>
+                            仪表盘
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">
+                            <span class="nav-icon">📨</span>
+                            消息管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="routing.html" class="nav-link">
+                            <span class="nav-icon">🎯</span>
+                            路由配置
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="channels.html" class="nav-link">
+                            <span class="nav-icon">📡</span>
+                            渠道管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="templates.html" class="nav-link active">
+                            <span class="nav-icon">📋</span>
+                            模板管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="monitoring.html" class="nav-link">
+                            <span class="nav-icon">📊</span>
+                            监控中心
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon">⚙️</span>
+                            系统设置
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon">📖</span>
+                            API文档
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">模板管理</h1>
+                <p class="page-subtitle">管理和编辑各种消息模板</p>
+            </div>
+
+            <div class="templates-layout">
+                <!-- 左侧模板分类 -->
+                <div class="templates-sidebar">
+                    <div class="sidebar-header">
+                        <div class="sidebar-title">📋 模板分类</div>
+                        <div class="sidebar-subtitle">按类型和渠道分组</div>
+                    </div>
+                    
+                    <div class="template-categories">
+                        <div class="category-item">
+                            <div class="category-header active" onclick="selectCategory('email')">
+                                <div class="category-name">
+                                    <span>📧</span>
+                                    <span>邮件模板</span>
+                                </div>
+                                <div class="category-count">8</div>
+                            </div>
+                            <div class="template-list">
+                                <div class="template-item active" onclick="selectTemplate('email-welcome')">
+                                    <div class="template-name">欢迎邮件</div>
+                                    <div class="template-desc">用户注册成功通知</div>
+                                </div>
+                                <div class="template-item" onclick="selectTemplate('email-alert')">
+                                    <div class="template-name">告警通知</div>
+                                    <div class="template-desc">系统异常告警邮件</div>
+                                </div>
+                                <div class="template-item" onclick="selectTemplate('email-report')">
+                                    <div class="template-name">日报模板</div>
+                                    <div class="template-desc">每日数据报告</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="category-item">
+                            <div class="category-header" onclick="selectCategory('sms')">
+                                <div class="category-name">
+                                    <span>📱</span>
+                                    <span>短信模板</span>
+                                </div>
+                                <div class="category-count">5</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item">
+                            <div class="category-header" onclick="selectCategory('push')">
+                                <div class="category-name">
+                                    <span>🔔</span>
+                                    <span>推送模板</span>
+                                </div>
+                                <div class="category-count">12</div>
+                            </div>
+                        </div>
+
+                        <div class="category-item">
+                            <div class="category-header" onclick="selectCategory('webhook')">
+                                <div class="category-name">
+                                    <span>🔗</span>
+                                    <span>Webhook模板</span>
+                                </div>
+                                <div class="category-count">3</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧主要内容区 -->
+                <div class="main-panel">
+                    <div class="main-header">
+                        <div class="main-title">📧 欢迎邮件模板</div>
+                        <div class="header-actions">
+                            <button class="btn-outline" onclick="previewTemplate()">👁️ 预览</button>
+                            <button class="btn-outline" onclick="testTemplate()">🧪 测试</button>
+                            <button class="btn-gradient" onclick="saveTemplate()">💾 保存</button>
+                        </div>
+                    </div>
+
+                    <div class="main-content">
+                        <!-- 模板统计 -->
+                        <div class="template-stats">
+                            <div class="stat-card">
+                                <div class="stat-value">1,234</div>
+                                <div class="stat-label">使用次数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">98.5%</div>
+                                <div class="stat-label">成功率</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">2.3s</div>
+                                <div class="stat-label">平均处理时间</div>
+                            </div>
+                        </div>
+
+                        <!-- 模板编辑器 -->
+                        <div class="template-editor">
+                            <!-- 左侧编辑区 -->
+                            <div class="editor-section">
+                                <h3 class="section-title">✏️ 模板编辑</h3>
+
+                                <div class="form-group">
+                                    <label class="form-label">模板名称</label>
+                                    <input type="text" class="form-control" value="欢迎邮件模板" placeholder="请输入模板名称">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">模板描述</label>
+                                    <input type="text" class="form-control" value="用户注册成功后发送的欢迎邮件" placeholder="请输入模板描述">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">邮件主题</label>
+                                    <input type="text" class="form-control" value="欢迎加入 {{company_name}}！" placeholder="请输入邮件主题">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">邮件内容</label>
+                                    <textarea class="form-control textarea" placeholder="请输入邮件内容，支持HTML格式">亲爱的 {{user_name}}，
+
+欢迎加入 {{company_name}}！
+
+恭喜您成功注册了我们的服务！您的账户已经激活，现在可以开始使用我们的全部功能。
+
+账户信息：
+- 用户名：{{username}}
+- 邮箱：{{email}}
+- 注册时间：{{register_time}}
+
+立即登录：{{login_url}}
+
+如果您有任何问题，请随时联系我们的客服团队：{{support_email}}
+
+祝您使用愉快！
+
+{{company_name}} 团队
+{{current_year}}</textarea>
+                                </div>
+
+                                <!-- 可用变量 -->
+                                <div class="template-variables">
+                                    <div class="variables-title">🏷️ 可用变量</div>
+                                    <div class="variable-tags">
+                                        <span class="variable-tag" onclick="insertVariable('{{user_name}}')">{{user_name}}</span>
+                                        <span class="variable-tag" onclick="insertVariable('{{username}}')">{{username}}</span>
+                                        <span class="variable-tag" onclick="insertVariable('{{email}}')">{{email}}</span>
+                                        <span class="variable-tag" onclick="insertVariable('{{company_name}}')">{{company_name}}</span>
+                                        <span class="variable-tag" onclick="insertVariable('{{register_time}}')">{{register_time}}</span>
+                                        <span class="variable-tag" onclick="insertVariable('{{login_url}}')">{{login_url}}</span>
+                                        <span class="variable-tag" onclick="insertVariable('{{support_email}}')">{{support_email}}</span>
+                                        <span class="variable-tag" onclick="insertVariable('{{current_year}}')">{{current_year}}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 右侧预览区 -->
+                            <div class="editor-section">
+                                <h3 class="section-title">👁️ 实时预览</h3>
+
+                                <div class="preview-section">
+                                    <div class="preview-title">📧 邮件预览</div>
+                                    <div class="preview-content">
+                                        <div style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden; background: white; font-family: Arial, sans-serif;">
+                                            <div style="background: #f8f9fa; padding: 12px; border-bottom: 1px solid #dee2e6; font-size: 12px; color: #6c757d;">
+                                                <strong>发件人:</strong> noreply@company.com<br>
+                                                <strong>收件人:</strong> user@example.com<br>
+                                                <strong>主题:</strong> 欢迎加入 示例公司！
+                                            </div>
+                                            <div style="padding: 20px; max-height: 300px; overflow-y: auto; line-height: 1.6;">
+                                                <p>亲爱的 张三，</p>
+                                                <p>欢迎加入 示例公司！</p>
+                                                <p>恭喜您成功注册了我们的服务！您的账户已经激活，现在可以开始使用我们的全部功能。</p>
+                                                <p><strong>账户信息：</strong></p>
+                                                <ul>
+                                                    <li>用户名：zhangsan</li>
+                                                    <li>邮箱：zhangsan@example.com</li>
+                                                    <li>注册时间：2024-12-12 10:30:15</li>
+                                                </ul>
+                                                <p><a href="#" style="color: #667eea;">立即登录</a></p>
+                                                <p>如果您有任何问题，请随时联系我们的客服团队：support@company.com</p>
+                                                <p>祝您使用愉快！</p>
+                                                <p>示例公司 团队<br>2024</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 测试发送 -->
+                                <div class="preview-section" style="margin-top: 20px;">
+                                    <div class="preview-title">🧪 测试发送</div>
+                                    <div class="form-group">
+                                        <label class="form-label">测试邮箱</label>
+                                        <input type="email" class="form-control" placeholder="请输入测试邮箱地址" value="test@example.com">
+                                    </div>
+                                    <button class="btn-gradient" onclick="sendTestEmail()" style="width: 100%;">📤 发送测试邮件</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 模板数据
+        const templateData = {
+            email: {
+                welcome: {
+                    name: '欢迎邮件模板',
+                    description: '用户注册成功后发送的欢迎邮件',
+                    subject: '欢迎加入 {{company_name}}！',
+                    content: `亲爱的 {{user_name}}，
+
+欢迎加入 {{company_name}}！
+
+恭喜您成功注册了我们的服务！您的账户已经激活，现在可以开始使用我们的全部功能。
+
+账户信息：
+- 用户名：{{username}}
+- 邮箱：{{email}}
+- 注册时间：{{register_time}}
+
+立即登录：{{login_url}}
+
+如果您有任何问题，请随时联系我们的客服团队：{{support_email}}
+
+祝您使用愉快！
+
+{{company_name}} 团队
+{{current_year}}`,
+                    stats: { usage: 1234, success: 98.5, time: 2.3 }
+                },
+                alert: {
+                    name: '告警通知模板',
+                    description: '系统异常告警邮件',
+                    subject: '🚨 系统告警：{{alert_title}}',
+                    content: `系统告警通知
+
+告警级别：{{alert_level}}
+告警时间：{{alert_time}}
+告警内容：{{alert_message}}
+
+影响范围：{{affected_services}}
+建议操作：{{suggested_actions}}
+
+请及时处理！
+
+监控系统`,
+                    stats: { usage: 856, success: 99.2, time: 1.8 }
+                }
+            }
+        };
+
+        let currentCategory = 'email';
+        let currentTemplate = 'welcome';
+
+        // 选择分类
+        function selectCategory(category) {
+            currentCategory = category;
+
+            // 更新分类样式
+            document.querySelectorAll('.category-header').forEach(header => {
+                header.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            showNotification(`切换到${category}分类`, 'info');
+        }
+
+        // 选择模板
+        function selectTemplate(templateKey) {
+            currentTemplate = templateKey;
+            const template = templateData[currentCategory][templateKey];
+
+            if (!template) return;
+
+            // 更新模板项样式
+            document.querySelectorAll('.template-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 更新主标题
+            document.querySelector('.main-title').textContent = `📧 ${template.name}`;
+
+            // 更新表单内容
+            document.querySelector('input[placeholder="请输入模板名称"]').value = template.name;
+            document.querySelector('input[placeholder="请输入模板描述"]').value = template.description;
+            if (template.subject) {
+                document.querySelector('input[placeholder="请输入邮件主题"]').value = template.subject;
+            }
+            document.querySelector('textarea').value = template.content;
+
+            // 更新统计数据
+            if (template.stats) {
+                const statCards = document.querySelectorAll('.stat-value');
+                statCards[0].textContent = template.stats.usage.toLocaleString();
+                statCards[1].textContent = template.stats.success + '%';
+                statCards[2].textContent = template.stats.time + 's';
+            }
+
+            updatePreview();
+            showNotification(`已加载模板：${template.name}`, 'success');
+        }
+
+        // 插入变量
+        function insertVariable(variable) {
+            const textarea = document.querySelector('textarea');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+
+            textarea.value = text.substring(0, start) + variable + text.substring(end);
+            textarea.focus();
+            textarea.setSelectionRange(start + variable.length, start + variable.length);
+
+            updatePreview();
+            showNotification(`已插入变量 ${variable}`, 'success');
+        }
+
+        // 更新预览
+        function updatePreview() {
+            const content = document.querySelector('textarea').value;
+            const subject = document.querySelector('input[placeholder="请输入邮件主题"]').value;
+
+            // 替换变量为示例数据
+            const sampleData = {
+                '{{user_name}}': '张三',
+                '{{username}}': 'zhangsan',
+                '{{email}}': 'zhangsan@example.com',
+                '{{company_name}}': '示例公司',
+                '{{register_time}}': '2024-12-12 10:30:15',
+                '{{login_url}}': '#',
+                '{{support_email}}': 'support@company.com',
+                '{{current_year}}': '2024'
+            };
+
+            let previewContent = content;
+            let previewSubject = subject;
+
+            Object.keys(sampleData).forEach(key => {
+                previewContent = previewContent.replace(new RegExp(key.replace(/[{}]/g, '\\$&'), 'g'), sampleData[key]);
+                previewSubject = previewSubject.replace(new RegExp(key.replace(/[{}]/g, '\\$&'), 'g'), sampleData[key]);
+            });
+
+            // 更新预览区域
+            const previewDiv = document.querySelector('.preview-content div div:last-child');
+            if (previewDiv) {
+                previewDiv.innerHTML = previewContent.replace(/\n/g, '<br>');
+            }
+        }
+
+        // 预览模板
+        function previewTemplate() {
+            showNotification('正在生成预览...', 'info');
+            setTimeout(() => {
+                updatePreview();
+                showNotification('预览已更新！', 'success');
+            }, 1000);
+        }
+
+        // 测试模板
+        function testTemplate() {
+            showNotification('正在准备测试...', 'info');
+            setTimeout(() => {
+                showNotification('测试功能已准备就绪！', 'success');
+            }, 1000);
+        }
+
+        // 保存模板
+        function saveTemplate() {
+            showNotification('正在保存模板...', 'info');
+            setTimeout(() => {
+                showNotification('模板保存成功！', 'success');
+            }, 1500);
+        }
+
+        // 发送测试邮件
+        function sendTestEmail() {
+            const email = document.querySelector('input[type="email"]').value;
+            if (!email) {
+                showNotification('请输入测试邮箱地址', 'error');
+                return;
+            }
+
+            showNotification(`正在发送测试邮件到 ${email}...`, 'info');
+            setTimeout(() => {
+                showNotification('测试邮件发送成功！', 'success');
+            }, 2000);
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            `;
+
+            const colors = {
+                success: '#27ae60',
+                error: '#e74c3c',
+                warning: '#f39c12',
+                info: '#3498db'
+            };
+            notification.style.background = colors[type] || colors.info;
+            notification.textContent = message;
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                    if (document.head.contains(style)) {
+                        document.head.removeChild(style);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 监听文本框变化，实时更新预览
+            const textarea = document.querySelector('textarea');
+            const subjectInput = document.querySelector('input[placeholder="请输入邮件主题"]');
+
+            if (textarea) textarea.addEventListener('input', updatePreview);
+            if (subjectInput) subjectInput.addEventListener('input', updatePreview);
+
+            // 初始化预览
+            updatePreview();
+        });
+    </script>
+</body>
+</html>

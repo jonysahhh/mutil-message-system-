@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>渠道管理 - 多渠道消息转发系统</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        /* 渠道管理特定样式 */
+        .channels-toolbar {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .channels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .channel-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .channel-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+        
+        .channel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .channel-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 16px;
+        }
+        
+        .channel-icon.email { background: #e6f7ff; }
+        .channel-icon.sms { background: #f6ffed; }
+        .channel-icon.push { background: #fffbe6; }
+        .channel-icon.webhook { background: #fff2f0; }
+        .channel-icon.database { background: #f9f0ff; }
+        .channel-icon.file { background: #f0f9ff; }
+        
+        .channel-info h3 {
+            margin: 0 0 4px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .channel-type {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: #f5f5f5;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+        
+        .channel-status {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .status-indicator.online { background: var(--success-color); }
+        .status-indicator.warning { background: var(--warning-color); }
+        .status-indicator.offline { background: var(--error-color); }
+        
+        .channel-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 16px 0;
+        }
+        
+        .metric {
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        
+        .channel-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        
+        .channel-actions button {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--white);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .channel-actions button:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .channel-actions .btn-primary {
+            background: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+        
+        .channel-actions .btn-danger {
+            background: var(--error-color);
+            color: var(--white);
+            border-color: var(--error-color);
+        }
+        
+        .config-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .config-modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--white);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .config-section {
+            margin-bottom: 24px;
+        }
+        
+        .config-section h4 {
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .channels-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .channels-toolbar {
+                flex-direction: column;
+                gap: 16px;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-layout">
+        <!-- 侧边导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-title">消息转发系统</h1>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <span class="nav-icon">🏠</span>
+                            仪表盘
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="messages.html" class="nav-link">
+                            <span class="nav-icon">📨</span>
+                            消息管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="routing.html" class="nav-link">
+                            <span class="nav-icon">🎯</span>
+                            路由配置
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="channels.html" class="nav-link active">
+                            <span class="nav-icon">📡</span>
+                            渠道管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="templates.html" class="nav-link">
+                            <span class="nav-icon">📋</span>
+                            模板管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="monitoring.html" class="nav-link">
+                            <span class="nav-icon">📊</span>
+                            监控中心
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon">⚙️</span>
+                            系统设置
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <span class="nav-icon">📖</span>
+                            API文档
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">渠道管理</h1>
+                <p class="page-subtitle">管理和配置各种消息发送渠道</p>
+            </div>
+
+            <!-- 工具栏 -->
+            <div class="channels-toolbar">
+                <div>
+                    <button class="btn btn-primary">➕ 添加渠道</button>
+                    <button class="btn btn-outline">🔄 刷新状态</button>
+                </div>
+                <div>
+                    <button class="btn">📊 批量操作</button>
+                    <button class="btn">📥 导入配置</button>
+                </div>
+            </div>
+
+            <!-- 渠道卡片网格 -->
+            <div class="channels-grid">
+                <!-- 邮件渠道卡片 -->
+                <div class="channel-card">
+                    <div class="channel-status">
+                        <div class="status-indicator online"></div>
+                        <span style="font-size: 12px; color: var(--success-color);">正常</span>
+                    </div>
+                    <div class="channel-header">
+                        <div class="channel-icon email">📧</div>
+                        <div class="channel-info">
+                            <h3>邮件渠道</h3>
+                            <div class="channel-type">SMTP服务</div>
+                        </div>
+                    </div>
+                    <div class="channel-metrics">
+                        <div class="metric">
+                            <div class="metric-value">1,234</div>
+                            <div class="metric-label">今日发送</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">98.5%</div>
+                            <div class="metric-label">成功率</div>
+                        </div>
+                    </div>
+                    <div class="channel-actions">
+                        <button onclick="openConfig('email')">⚙️ 配置</button>
+                        <button>🧪 测试</button>
+                        <button class="btn-danger">🔴 禁用</button>
+                    </div>
+                </div>
+
+                <!-- 短信渠道卡片 -->
+                <div class="channel-card">
+                    <div class="channel-status">
+                        <div class="status-indicator online"></div>
+                        <span style="font-size: 12px; color: var(--success-color);">正常</span>
+                    </div>
+                    <div class="channel-header">
+                        <div class="channel-icon sms">📱</div>
+                        <div class="channel-info">
+                            <h3>短信渠道</h3>
+                            <div class="channel-type">阿里云SMS</div>
+                        </div>
+                    </div>
+                    <div class="channel-metrics">
+                        <div class="metric">
+                            <div class="metric-value">856</div>
+                            <div class="metric-label">今日发送</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">99.2%</div>
+                            <div class="metric-label">成功率</div>
+                        </div>
+                    </div>
+                    <div class="channel-actions">
+                        <button onclick="openConfig('sms')">⚙️ 配置</button>
+                        <button>🧪 测试</button>
+                        <button class="btn-danger">🔴 禁用</button>
+                    </div>
+                </div>
+
+                <!-- 推送通知卡片 -->
+                <div class="channel-card">
+                    <div class="channel-status">
+                        <div class="status-indicator warning"></div>
+                        <span style="font-size: 12px; color: var(--warning-color);">警告</span>
+                    </div>
+                    <div class="channel-header">
+                        <div class="channel-icon push">🔔</div>
+                        <div class="channel-info">
+                            <h3>推送通知</h3>
+                            <div class="channel-type">Firebase FCM</div>
+                        </div>
+                    </div>
+                    <div class="channel-metrics">
+                        <div class="metric">
+                            <div class="metric-value">2,145</div>
+                            <div class="metric-label">今日发送</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">95.8%</div>
+                            <div class="metric-label">成功率</div>
+                        </div>
+                    </div>
+                    <div class="channel-actions">
+                        <button onclick="openConfig('push')">⚙️ 配置</button>
+                        <button>🧪 测试</button>
+                        <button class="btn-danger">🔴 禁用</button>
+                    </div>
+                </div>
+
+                <!-- Webhook卡片 -->
+                <div class="channel-card">
+                    <div class="channel-status">
+                        <div class="status-indicator offline"></div>
+                        <span style="font-size: 12px; color: var(--error-color);">异常</span>
+                    </div>
+                    <div class="channel-header">
+                        <div class="channel-icon webhook">🔗</div>
+                        <div class="channel-info">
+                            <h3>Webhook</h3>
+                            <div class="channel-type">HTTP回调</div>
+                        </div>
+                    </div>
+                    <div class="channel-metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">今日发送</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">0%</div>
+                            <div class="metric-label">成功率</div>
+                        </div>
+                    </div>
+                    <div class="channel-actions">
+                        <button onclick="openConfig('webhook')">⚙️ 配置</button>
+                        <button>🧪 测试</button>
+                        <button class="btn-primary">🟢 启用</button>
+                    </div>
+                </div>
+
+                <!-- 数据库卡片 -->
+                <div class="channel-card">
+                    <div class="channel-status">
+                        <div class="status-indicator online"></div>
+                        <span style="font-size: 12px; color: var(--success-color);">正常</span>
+                    </div>
+                    <div class="channel-header">
+                        <div class="channel-icon database">🗄️</div>
+                        <div class="channel-info">
+                            <h3>数据库</h3>
+                            <div class="channel-type">MySQL存储</div>
+                        </div>
+                    </div>
+                    <div class="channel-metrics">
+                        <div class="metric">
+                            <div class="metric-value">3,456</div>
+                            <div class="metric-label">今日发送</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">100%</div>
+                            <div class="metric-label">成功率</div>
+                        </div>
+                    </div>
+                    <div class="channel-actions">
+                        <button onclick="openConfig('database')">⚙️ 配置</button>
+                        <button>🧪 测试</button>
+                        <button class="btn-danger">🔴 禁用</button>
+                    </div>
+                </div>
+
+                <!-- 文件输出卡片 -->
+                <div class="channel-card">
+                    <div class="channel-status">
+                        <div class="status-indicator online"></div>
+                        <span style="font-size: 12px; color: var(--success-color);">正常</span>
+                    </div>
+                    <div class="channel-header">
+                        <div class="channel-icon file">📁</div>
+                        <div class="channel-info">
+                            <h3>文件输出</h3>
+                            <div class="channel-type">本地文件</div>
+                        </div>
+                    </div>
+                    <div class="channel-metrics">
+                        <div class="metric">
+                            <div class="metric-value">567</div>
+                            <div class="metric-label">今日发送</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">100%</div>
+                            <div class="metric-label">成功率</div>
+                        </div>
+                    </div>
+                    <div class="channel-actions">
+                        <button onclick="openConfig('file')">⚙️ 配置</button>
+                        <button>🧪 测试</button>
+                        <button class="btn-danger">🔴 禁用</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 配置模态框 -->
+    <div class="config-modal" id="configModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">渠道配置</h2>
+                <button class="modal-close" onclick="closeConfig()">×</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- 配置内容将通过JavaScript动态加载 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeConfig()">取消</button>
+                <button class="btn btn-outline">🔄 重置</button>
+                <button class="btn btn-primary">💾 保存配置</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 打开配置模态框
+        function openConfig(channelType) {
+            const modal = document.getElementById('configModal');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+
+            // 根据渠道类型设置标题和内容
+            const configs = {
+                email: {
+                    title: '📧 邮件渠道配置',
+                    content: `
+                        <div class="config-section">
+                            <h4>📝 基本配置</h4>
+                            <div class="form-group">
+                                <label class="form-label">渠道名称</label>
+                                <input type="text" class="form-control" value="邮件渠道">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">SMTP服务器</label>
+                                <input type="text" class="form-control" value="smtp.gmail.com">
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">端口号</label>
+                                    <input type="number" class="form-control" value="587">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">用户名</label>
+                                    <input type="text" class="form-control" value="noreply@company.com">
+                                </div>
+                            </div>
+                        </div>
+                    `
+                },
+                sms: {
+                    title: '📱 短信渠道配置',
+                    content: `
+                        <div class="config-section">
+                            <h4>📝 基本配置</h4>
+                            <div class="form-group">
+                                <label class="form-label">渠道名称</label>
+                                <input type="text" class="form-control" value="短信渠道">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">服务商</label>
+                                <select class="form-control">
+                                    <option value="aliyun" selected>阿里云SMS</option>
+                                    <option value="tencent">腾讯云SMS</option>
+                                </select>
+                            </div>
+                        </div>
+                    `
+                }
+            };
+
+            const config = configs[channelType] || configs.email;
+            title.textContent = config.title;
+            body.innerHTML = config.content;
+
+            modal.classList.add('show');
+        }
+
+        // 关闭配置模态框
+        function closeConfig() {
+            const modal = document.getElementById('configModal');
+            modal.classList.remove('show');
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('configModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeConfig();
+            }
+        });
+    </script>
+</body>
+</html>

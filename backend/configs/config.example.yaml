@@ -1,0 +1,71 @@
+server:
+  port: 8080
+  mode: debug  # debug, release
+  read_timeout: 60
+  write_timeout: 60
+  cors:
+    allow_origins: ["*"]
+    allow_methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+    allow_headers: ["*"]
+
+database:
+  host: localhost
+  port: 5432
+  user: test
+  password: test
+  dbname: multi_message_system
+  sslmode: disable
+  max_open_conns: 100
+  max_idle_conns: 10
+  max_lifetime: 3600
+
+redis:
+  host: localhost
+  port: 6379
+  password: test
+  db: 0
+  pool_size: 200
+
+jwt:
+  secret: "your-secret-jwt"
+  expire_time: 86400  # 24小时
+  issuer: "your-issuer"
+
+log:
+  level: info  # debug, info, warn, error
+  format: json  # json, text
+  output: stdout
+
+# config.yaml
+queue:
+  default_workers: 3  #每个队列拥有的工作者数量
+  max_retries: 3
+  retry_delay: 30s
+  visibility_timeout: 300s
+  max_length: 10000
+  max_message_size: 1024
+  
+  # 启用优先级调度器
+  enable_priority_scheduler: false
+  
+  scheduler_config:
+    schedule_interval: 100ms
+    worker_adjust_interval: 5s
+    max_total_workers: 50
+    min_workers_per_queue: 1
+    
+    # 队列权重配置
+    queue_weights:
+      urgent_priority: 20
+      high_priority: 10
+      medium_priority: 5
+      low_priority: 2
+
+message_sender: 
+  worker_count: 5
+  queue_name: message_queue
+  max_retries: 3
+  retry_delay: 5s
+  process_timeout: 5m
+  enable_fallback: false
+  fallback_channel: 0
